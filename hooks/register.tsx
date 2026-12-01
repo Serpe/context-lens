@@ -4,6 +4,10 @@ import type { EngineInterface as Engine, Register } from 'claude-code'
 import type { CtxSize, Layer, LensEvent, LensEventKind, LensFile, Tab } from '../types'
 
 const PANE = 'context-lens'
+/** Righe chieste quando il pannello sta in basso, sopra il prompt. */
+const INLINE_ROWS = 12
+/** In basso la timeline mostra solo gli ultimi turni. */
+const INLINE_TURNS = 2
 const TITLE = 'Context Lens'
 
 const files = atom({ plugin: 'context-lens', key: 'files' } as const, {}, { shape: 'files-1' })
@@ -199,7 +203,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     cwdCache = norm(e.cwd)
-    await $.command.register({ name: 'lens', description: 'Apre Context Lens: file di istruzioni, memoria e config che Claude usa' })
+    await $.command.register({ name: 'context-lens', description: 'Apre Context Lens: file di istruzioni, memoria e config che Claude usa' })
 
     const h = await home($)
     const c = cwdCache
@@ -222,8 +226,10 @@ export const register: Register = on => {
     return started
   })
 
-  on('command.run', { command: 'lens' }, async $ => {
-    await $.ui.open({ id: PANE, title: TITLE })
+  on('command.run', { command: 'context-lens' }, async $ => {
+    // Di lato (terminale a schermo intero) l'altezza è ignorata; in basso, sopra
+    // il prompt, chiede poche righe per lasciare spazio alla chat.
+    await $.ui.open({ id: PANE, title: TITLE, rows: INLINE_ROWS })
     return { text: 'Context Lens aperto.' }
   })
 
@@ -333,6 +339,9 @@ export const register: Register = on => {
     const ctx = await read($, ctxAtom)
     const cols = Math.max(30, e.props.bodyColumns ?? 60)
     const list = Object.values(all)
+    // In basso (sopra il prompt) lo spazio è poco: vista compatta.
+    const inline = e.props.placement === 'inline'
+    const previewLines = inline ? 6 : 18
 
     const select = (id: string) => update($, selectedAtom, cur => (cur === id ? null : id))
 
@@ -357,7 +366,7 @@ export const register: Register = on => {
         try {
           const text = await $.fs.read(sel.path, { length: 8192 })
           const lines = text.split(/\r?\n/)
-          source = lines.slice(0, 18).join('\n') + (lines.length > 18 ? '\n…' : '')
+          source = lines.slice(0, previewLines).join('\n') + (lines.length > previewLines ? '\n…' : '')
         } catch {
           source = '(file non leggibile)'
         }
@@ -408,7 +417,9 @@ export const register: Register = on => {
       const instrTok = list.filter(f => f.status === 'loaded' && f.tokens).reduce((s, f) => s + (f.tokens ?? 0), 0)
       const byTurn = new Map<number, LensEvent[]>()
       for (const ev of evs) byTurn.set(ev.turn, [...(byTurn.get(ev.turn) ?? []), ev])
-      const turns = [...byTurn.keys()].sort((a, b) => a - b)
+      const allTurns = [...byTurn.keys()].sort((a, b) => a - b)
+      const turns = inline ? allTurns.slice(-INLINE_TURNS) : allTurns
+      const hidden = allTurns.length - turns.length
       return (
         <Box flexDirection="column">
           <Text bold>Contesto caricato ora</Text>
@@ -434,6 +445,7 @@ export const register: Register = on => {
           <Text bold> </Text>
           <Text bold>Timeline</Text>
           {turns.length === 0 && <Text dimColor>Nessun evento.</Text>}
+          {hidden > 0 && <Text dimColor>({hidden} turni precedenti nascosti: la griglia li mostra tutti)</Text>}
           {turns.map(t => (
             <Box key={`turn-${t}`} flexDirection="column">
               <Text color={t === turn ? 'success' : undefined} bold>

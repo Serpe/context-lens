@@ -1,13 +1,13 @@
 # Context Lens
 
-Plugin per Claude Code (mod con pannello `/lens`) che mostra quali file di istruzioni, memoria e configurazione Claude ha nel contesto. Repository pubblico: https://github.com/Serpe/context-lens
+Plugin per Claude Code (mod con pannello `/context-lens`) che mostra quali file di istruzioni, memoria e configurazione Claude ha nel contesto. Repository pubblico: https://github.com/Serpe/context-lens
 
 ## Struttura
 
 - `.claude-plugin/plugin.json`: manifest del plugin (nome, versione, tipi).
 - `.claude-plugin/marketplace.json`: rende il repository un marketplace installabile.
 - `hooks/hooks.json`: elenca il modulo da caricare (`./register.tsx`).
-- `hooks/register.tsx`: tutto il codice del mod (comando `/lens`, eventi, pannello).
+- `hooks/register.tsx`: tutto il codice del mod (comando `/context-lens`, eventi, pannello).
 - `hooks/register.test.tsx`: test eseguiti con `claude plugin test`.
 - `types/index.d.ts`: contratto dei dati tenuti in `$.state`.
 - `.claude-plugin/types/` è generata dal motore ed è ignorata da git: non va modificata né committata.

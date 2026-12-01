@@ -1,18 +1,20 @@
 # Context Lens
 
-Un pannello laterale per Claude Code che mostra quali file di istruzioni, memoria e configurazione Claude ha davanti mentre lavora, e quando li usa. Funziona nel terminale e nell'estensione per VS Code.
+Un pannello per Claude Code che mostra quali file di istruzioni, memoria e configurazione Claude ha davanti mentre lavora, e quando li usa. Funziona nel terminale e nell'estensione per VS Code.
 
 Mostra una mappa di ciò che è nel contesto, non quale file abbia influenzato una singola risposta.
 
 ## Uso
 
-Scrivi `/lens` per aprire il pannello. Non si apre mai da solo. Ha tre schede (tasti 1, 2, 3):
+Scrivi `/context-lens` per aprire il pannello. Non si apre mai da solo. Ha tre schede (tasti 1, 2, 3):
 
 1. **Timeline**: i file caricati ora, raggruppati per livello (utente, progetto, locale, memoria, annidati, settings, skill, subagenti), con i token e la cronologia turno per turno.
 2. **Griglia**: file per turni, con un simbolo per ogni evento (caricato, annidato, letto, scritto, skill, subagente). Nelle superfici grafiche è un'immagine SVG, nel terminale è testo.
 3. **Albero**: le cartelle dalla home al progetto, con lo stato di ogni file.
 
 Cliccando un file si apre un'anteprima e il pulsante **Apri in VS Code**.
+
+Il pannello si apre di lato solo nel terminale a schermo intero largo almeno 110 colonne; altrove (estensione VS Code, terminale classico, finestra stretta) Claude Code lo mette in basso, sopra il prompt. In quel caso il pannello è più basso e compatto: anteprima ridotta e timeline limitata agli ultimi due turni (la griglia li mostra tutti).
 
 ## Cosa traccia
 

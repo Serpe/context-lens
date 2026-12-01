@@ -1,6 +1,6 @@
 {
   "name": "context-lens",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pannello che mostra quali CLAUDE.md, AGENTS.md, memorie, settings, skill e subagenti Claude usa, e quando.",
   "author": { "name": "Serpe" },
   "repository": "https://github.com/Serpe/context-lens",

@@ -18,7 +18,7 @@ const SURFACES = ['terminal', 'desktop', 'vscode', 'mobile'] as const
 
 /** Stands in for the engine and drives a short session through the mod. */
 async function session($: any, on: any) {
-  on('command.register', () => ({ value: { command: 'lens' } }))
+  on('command.register', () => ({ value: { command: 'context-lens' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: 'C:/w' }))
@@ -69,6 +69,18 @@ test('selecting a file shows its preview and an open button', async ($, on) => {
   expect(row).toBeTruthy()
   await ui.press({ key: row!.key! })
   expect(await ui.find({ key: 'open' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('inline above the prompt the timeline keeps only the last turns', async ($, on) => {
+  await session($, on)
+  await $.turn.start({ text: 'ancora', turnId: 't3' })
+  await $.tool.call({ tool: 'Read', file_path: 'C:/u/.claude/projects/p/memory/MEMORY.md' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode', props: { ...PANE.props, placement: 'inline' } })
+  const text = (await ui.findAll({})).map(x => x.text).join('\n')
+  expect(text).toContain('Turno 3')
+  expect(text).not.toContain('Turno 1')
+  expect(text).toContain('turni precedenti nascosti')
   await ui.unmount()
 })
 
