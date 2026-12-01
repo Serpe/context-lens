@@ -1,5 +1,6 @@
 {
   "name": "context-lens",
   "owner": { "name": "Serpe" },
+  "description": "Marketplace di Context Lens: un pannello per Claude Code che mostra quali CLAUDE.md, memorie, settings, skill e subagenti Claude usa, e quando.",
   "plugins": [{ "name": "context-lens", "source": "./" }]
 }
