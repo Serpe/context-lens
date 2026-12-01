@@ -1,0 +1,5 @@
+{
+  "name": "context-lens",
+  "owner": { "name": "Serpe" },
+  "plugins": [{ "name": "context-lens", "source": "./" }]
+}
